@@ -1,41 +1,55 @@
+
 package Laba4.Functions;
 
 import java.util.ArrayList;
 import java.util.List;
-
-
-// четыре универсальных метода: преобразование, фильтрация, сокращение и коллекционирование
+import java.util.function.BiConsumer;
+import java.util.function.BinaryOperator;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 public class GenericMethods {
+    private String title;
 
-    // Задание 3.1
+    public GenericMethods(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Название не должно быть пустым."
+            );
+        }
+
+        this.title = title;
+    }
+
+    // Задание 3.1. Преобразование элементов списка
     public static <T, P> List<P> transform(
             List<T> source,
-            Transformer<T, P> transformer
+            Function<? super T, ? extends P> function
     ) {
-        if (source == null || transformer == null) {
+        if (source == null || function == null) {
             throw new IllegalArgumentException(
-                    "Неверные входные данные"
+                    "Список и функция не должны быть null."
             );
         }
 
         List<P> result = new ArrayList<>();
 
         for (T value : source) {
-            result.add(transformer.apply(value));
+            result.add(function.apply(value));
         }
 
         return result;
     }
 
-    // Задание 3.2
+    // Задание 3.2. Фильтрация элементов списка
     public static <T> List<T> filterValues(
             List<T> source,
-            Condition<T> condition
+            Predicate<? super T> condition
     ) {
         if (source == null || condition == null) {
             throw new IllegalArgumentException(
-                    "Неверные входные данные"
+                    "Список и условие не должны быть null."
             );
         }
 
@@ -50,50 +64,51 @@ public class GenericMethods {
         return result;
     }
 
-    // Задание 3.3
+    // Задание 3.3. Объединение элементов списка
     public static <T> T reduce(
             List<T> source,
-            T initialValue,
-            Combiner<T> combiner
+            BinaryOperator<T> combiner,
+            T identity
     ) {
-        if (source == null || initialValue == null
-                || combiner == null) {
+        if (source == null || combiner == null || identity == null) {
             throw new IllegalArgumentException(
-                    "Неверные входные данные"
+                    "Список, операция и начальное значение "
+                            + "не должны быть null."
             );
         }
 
-        T result = initialValue;
+        T result = identity;
 
         for (T value : source) {
-            result = combiner.combine(result, value);
+            result = combiner.apply(result, value);
         }
 
         return result;
     }
 
-    // Задание 3.4
+    // Задание 3.4. Создание результирующей коллекции
     public static <T, R> R collectValues(
             List<T> source,
-            ResultFactory<R> factory,
-            ResultWriter<R, T> writer
+            Supplier<R> factory,
+            BiConsumer<R, ? super T> writer
     ) {
         if (source == null || factory == null || writer == null) {
             throw new IllegalArgumentException(
-                    "Неверные входные данные"
+                    "Список, фабрика и способ добавления "
+                            + "не должны быть null."
             );
         }
 
-        R result = factory.create();
+        R result = factory.get();
 
         if (result == null) {
             throw new IllegalStateException(
-                    "Не удалось создать результат"
+                    "Фабрика вернула null."
             );
         }
 
         for (T value : source) {
-            writer.add(result, value);
+            writer.accept(result, value);
         }
 
         return result;
@@ -101,6 +116,8 @@ public class GenericMethods {
 
     @Override
     public String toString() {
-        return "Универсальные методы обработки данных";
+        return "GenericMethods{" +
+                "title='" + title + '\'' +
+                '}';
     }
 }
