@@ -1,0 +1,24 @@
+package Laba5.Models;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Polyline {
+    private final List<Point> points;
+
+    public Polyline(List<Point> points) {
+        if (points == null) {
+            throw new IllegalArgumentException("Список точек не должен быть null.");
+        }
+        this.points = new ArrayList<>(points);
+    }
+
+    public List<Point> getPoints() {
+        return new ArrayList<>(points);
+    }
+
+    @Override
+    public String toString() {
+        return "Линия " + points;
+    }
+}
